@@ -59,8 +59,8 @@ export default function MetricsPage() {
     // 2. Matriz de confusión del modelo elegido para producción (Random Forest)
     const rfConfusionMatrix = {
         tn: { label: "Verdaderos Negativos (Desamparo Detectado)", value: "253", color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" },
-        fp: { label: "Falsos Positivos (Alerta Innecesaria)", value: "155", color: "text-amber-700", bg: "bg-amber-50 border-amber-200" },
-        fn: { label: "Falsos Negativos (Riesgo No Detectado)", value: "988", color: "text-rose-700", bg: "bg-rose-50 border-rose-200" },
+        fp: { label: "Falsos Positivos (Alerta Innecesaria)", value: "988", color: "text-amber-700", bg: "bg-amber-50 border-amber-200" },
+        fn: { label: "Falsos Negativos (Riesgo No Detectado)", value: "155", color: "text-rose-700", bg: "bg-rose-50 border-rose-200" },
         tp: { label: "Verdaderos Positivos (Atención Confirmada)", value: "3,042", color: "text-indigo-700", bg: "bg-indigo-50 border-indigo-200" },
     };
 

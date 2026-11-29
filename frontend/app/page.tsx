@@ -65,7 +65,7 @@ export default function MainDashboard() {
               <span className="text-xs text-slate-500">Versión 1.0.0</span>
             </div>
             <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-              Plataforma de Auditoría e Inteligencia Artificial Explicable (XAI)
+              Plataforma de Auditoría e Inteligencia Artificial Explicable (PAXAI)
             </h1>
             <p className="text-slate-600 text-sm mt-1">
               Prevención y Diagnóstico del Riesgo de Desamparo Institucional en Mortalidad Materna en México
