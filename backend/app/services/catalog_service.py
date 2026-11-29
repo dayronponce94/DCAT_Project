@@ -1,16 +1,17 @@
 # Catálogos oficiales extraídos del SINAIS / Base de Datos histórica
 
 CAT_ESCOLARIDAD = {
-    0: "SE IGNORA",
+    0: "NO ESPECIFICADA",
     1: "NINGUNA",
-    2: "PRIMARIA INCOMPLETA",
-    3: "PRIMARIA COMPLETA",
-    4: "SECUNDARIA INCOMPLETA",
-    5: "SECUNDARIA COMPLETA",
-    6: "BACHILLERATO O PREPARATORIA COMPLETA",
-    7: "PROFESIONAL",
-    8: "POSGRADO",
-    9: "NO ESPECIFICADO",
+    2: "PREESCOLAR",
+    3: "PRIMARIA INCOMPLETA",
+    4: "PRIMARIA COMPLETA",
+    5: "SECUNDARIA INCOMPLETA",
+    6: "SECUNDARIA COMPLETA",
+    7: "BACHILLERATO O PREPARATORIA INCOMPLETA",
+    8: "BACHILLERATO O PREPARATORIA COMPLETA",
+    9: "PROFESIONAL",
+    10: "POSGRADO",
 }
 
 CAT_DERECHOHABIENCIA = {
@@ -30,12 +31,13 @@ CAT_DERECHOHABIENCIA = {
 
 CAT_ESTADO_CONYUGAL = {
     0: "SE IGNORA",
-    1: "SOLTERA",
-    2: "VIUDA",
-    3: "DIVORCIADA",
+    1: "SOLTERO",
+    2: "DIVORCIADO",
+    3: "VIUDO",
     4: "UNION LIBRE",
-    5: "CASADA",
-    9: "NO ESPECIFICADO",
+    5: "CASADO",
+    6: "SEPARADO",
+    8: "NO APLICA A MENORES DE 12 AÑOS",
 }
 
 # Diccionario rápido para los nombres de las entidades federativas (Códigos INEGI)
