@@ -63,10 +63,12 @@ export default function ObservatoryPage() {
                 <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-5 pb-2">
                     {/* LADO IZQUIERDO: Icono + Separador + Textos */}
                     <div className="flex items-center gap-4">
-                        <div className="hidden sm:flex w-12 h-12 shrink-0 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 items-center justify-center shadow-md shadow-indigo-200/70">
-                            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                            </svg>
+                        <div className="hidden sm:flex items-end gap-1.5 shrink-0">
+                            <div className="flex items-end gap-1 pb-0.5">
+                                <span className="w-1.5 h-4 rounded-t bg-blue-500" />
+                                <span className="w-1.5 h-7 rounded-t bg-indigo-500" />
+                                <span className="w-1.5 h-9 rounded-t bg-purple-400" />
+                            </div>
                         </div>
 
                         <div className="hidden sm:block h-11 w-[1.5px] bg-indigo-200/80" />
