@@ -217,7 +217,7 @@ export default function MainDashboard() {
         {/* PIE DE PÁGINA */}
         <footer className="border-t border-slate-200 pt-5 pb-2 flex flex-col sm:flex-row justify-between items-center gap-3">
           <p className="text-xs text-slate-400">
-            PAXAI · Plataforma de Inteligencia Artificial Explicable
+            PAXAI · Plataforma de Auditoría e Inteligencia Artificial Explicable
           </p>
           <p className="text-xs text-slate-400">
             Proyecto Doctoral DCAT · Versión 1.0.0

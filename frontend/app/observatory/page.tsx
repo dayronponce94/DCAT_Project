@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -23,6 +23,39 @@ const COLOR_PALETTE = [
     "#1d63ed", "#059669", "#10b981", "#ea580c", "#d97706",
     "#2563eb", "#06b6d4", "#f97316", "#eab308", "#0284c7"
 ];
+
+function ChartContainer({ children, className = "w-full h-80" }: { children: React.ReactNode; className?: string }) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [size, setSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
+
+    useEffect(() => {
+        const el = containerRef.current;
+        if (!el) return;
+
+        const observer = new ResizeObserver((entries) => {
+            const rect = entries[0]?.contentRect;
+            if (rect && rect.width > 0 && rect.height > 0) {
+                setSize({
+                    width: Math.floor(rect.width),
+                    height: Math.floor(rect.height),
+                });
+            }
+        });
+
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <div ref={containerRef} className={`${className} min-w-0 overflow-hidden`}>
+            {size.width > 0 && size.height > 0 && (
+                <ResponsiveContainer width={size.width} height={size.height}>
+                    {children as React.ReactElement}
+                </ResponsiveContainer>
+            )}
+        </div>
+    );
+}
 
 export default function ObservatoryPage() {
     const [data, setData] = useState<SocioeconomicData | null>(null);
@@ -75,7 +108,7 @@ export default function ObservatoryPage() {
 
                         <div>
                             <h1 className="text-xl md:text-2xl font-extrabold text-[#111c44] tracking-tight">
-                                Dashboard de Inteligencia de Negocios <span className="whitespace-nowrap">(BI)</span>
+                                Observatorio Geo-Socioeconómico
                             </h1>
                             <p className="text-xs md:text-sm text-slate-600 mt-0.5 font-medium">
                                 Análisis Estadístico-Descriptivo del Riesgo de Desamparo Institucional en Mortalidad Materna
@@ -268,7 +301,7 @@ export default function ObservatoryPage() {
                                 </div>
 
                                 <div className="h-80 w-full">
-                                    <ResponsiveContainer width="100%" height="100%">
+                                    <ChartContainer className="h-80 w-full">
                                         <BarChart
                                             data={data.por_escolaridad}
                                             margin={{ top: 22, right: 12, left: -16, bottom: 60 }}
@@ -319,7 +352,7 @@ export default function ObservatoryPage() {
                                                 />
                                             </Bar>
                                         </BarChart>
-                                    </ResponsiveContainer>
+                                    </ChartContainer>
                                 </div>
                             </div>
 
@@ -344,7 +377,7 @@ export default function ObservatoryPage() {
                                 <div className="flex-1 flex flex-col sm:flex-row items-center gap-3 my-auto min-w-0">
                                     {/* DONA CON TEXTO CENTRAL */}
                                     <div className="relative w-44 h-48 shrink-0">
-                                        <ResponsiveContainer width="100%" height="100%">
+                                        <ChartContainer className="w-full h-full">
                                             <PieChart>
                                                 <Pie
                                                     data={data.por_derechohabiencia}
@@ -374,7 +407,7 @@ export default function ObservatoryPage() {
                                                     }}
                                                 />
                                             </PieChart>
-                                        </ResponsiveContainer>
+                                        </ChartContainer>
 
                                         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                                             <span className="text-base font-extrabold text-slate-800 leading-none">100%</span>

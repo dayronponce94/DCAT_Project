@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
     ReferenceLine, ResponsiveContainer, Cell, LabelList
@@ -57,6 +57,36 @@ const ENTIDAD_LABELS: Record<number, string> = {
     25: "SINALOA", 26: "SONORA", 27: "TABASCO", 28: "TAMAULIPAS", 29: "TLAXCALA",
     30: "VERACRUZ", 31: "YUCATÁN", 32: "ZACATECAS", 33: "EE.UU."
 };
+
+function ChartContainer({ children, height = 208 }: { children: React.ReactNode; height?: number }) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [width, setWidth] = useState<number>(0);
+
+    useEffect(() => {
+        const el = containerRef.current;
+        if (!el) return;
+
+        const observer = new ResizeObserver((entries) => {
+            const rect = entries[0]?.contentRect;
+            if (rect && rect.width > 0) {
+                setWidth(Math.floor(rect.width));
+            }
+        });
+
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <div ref={containerRef} style={{ height }} className="w-full min-w-0 overflow-hidden">
+            {width > 0 && (
+                <ResponsiveContainer width={width} height={height}>
+                    {children as React.ReactElement}
+                </ResponsiveContainer>
+            )}
+        </div>
+    );
+}
 
 export default function Home() {
     const [formData, setFormData] = useState({
@@ -179,7 +209,7 @@ export default function Home() {
     };
 
     return (
-        <main className="min-h-screen bg-gradient-to-b from-[#e4ecfb] via-[#f4f7fc] to-[#ebf0fa] text-slate-800">
+        <main className="min-h-screen bg-linear-to-b from-[#e4ecfb] via-[#f4f7fc] to-[#ebf0fa] text-slate-800">
             <div className="max-w-7xl mx-auto px-5 md:px-8 py-6 space-y-5">
 
                 {/* ENCABEZADO COMPACTO */}
@@ -197,10 +227,10 @@ export default function Home() {
 
                         <div>
                             <h1 className="text-xl md:text-2xl font-extrabold text-[#111c44] tracking-tight">
-                                Sistema DSS - Salud Pública <span className="text-indigo-600">(XAI)</span>
+                                Simulador Predictivo & Auditoría <span className="text-indigo-600">(XAI)</span>
                             </h1>
                             <p className="text-xs md:text-sm text-slate-600 font-medium">
-                                Simulador de Riesgo de Desamparo Institucional y Auditoría de Explicabilidad
+                                Sistema DSS - Salud Pública. Simulador de Riesgo de Desamparo Institucional y Auditoría de Explicabilidad
                             </p>
                         </div>
                     </div>
@@ -449,7 +479,7 @@ export default function Home() {
                                     </div>
 
                                     {/* TARJETA 2: CATEGORÍA DE RIESGO EPIDEMIOLÓGICO (5 cols) */}
-                                    <div className={`lg:col-span-5 bg-gradient-to-r ${risk.cardBg} rounded-2xl border ${risk.border} shadow-xs p-4 flex items-center gap-3.5`}>
+                                    <div className={`lg:col-span-5 bg-linear-to-r ${risk.cardBg} rounded-2xl border ${risk.border} shadow-xs p-4 flex items-center gap-3.5`}>
                                         <div className={`w-12 h-12 rounded-2xl ${risk.iconBg} flex items-center justify-center shrink-0 shadow-sm`}>
                                             <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
                                                 <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
@@ -470,7 +500,7 @@ export default function Home() {
 
                                     {/* TARJETA 3: GAUGE DE PROBABILIDAD (3 cols) */}
                                     {/* TARJETA 3: GAUGE DE PROBABILIDAD (3 cols) */}
-                                    <div className={`lg:col-span-3 bg-gradient-to-br ${risk.gaugeCardBg} rounded-2xl border ${risk.border} shadow-xs p-4 flex items-center justify-between gap-3 transition-colors`}>
+                                    <div className={`lg:col-span-3 bg-linear-to-br ${risk.gaugeCardBg} rounded-2xl border ${risk.border} shadow-xs p-4 flex items-center justify-between gap-3 transition-colors`}>
                                         <div className="relative w-24 h-14 shrink-0 flex items-end justify-center">
                                             <svg viewBox="0 0 100 55" className="w-full h-full overflow-visible">
                                                 <path
@@ -515,7 +545,7 @@ export default function Home() {
                             <button
                                 type="button"
                                 onClick={() => setShowTechnicalDetails(!showTechnicalDetails)}
-                                className="w-full px-5 py-3.5 bg-gradient-to-r from-[#eef3fc] to-[#f8faff] border-b border-slate-200/80 flex items-center justify-between gap-3 cursor-pointer"
+                                className="w-full px-5 py-3.5 bg-linear-to-r from-[#eef3fc] to-[#f8faff] border-b border-slate-200/80 flex items-center justify-between gap-3 cursor-pointer"
                             >
                                 <div className="flex items-center gap-2.5">
                                     <div className="w-8 h-8 rounded-lg bg-blue-100/80 flex items-center justify-center">
@@ -555,56 +585,62 @@ export default function Home() {
                                             </p>
 
                                             <div className="h-52">
-                                                <ResponsiveContainer width="100%" height="100%">
-                                                    <BarChart
-                                                        data={result.analisis_explicable_xai.map(item => {
-                                                            const isEdad = item.caracteristica_traducida.toLowerCase().includes("edad");
-                                                            return {
-                                                                ...item,
-                                                                caracteristica_traducida: isEdad ? `Edad: ${formData.EDAD} años` : item.caracteristica_traducida
-                                                            };
-                                                        })}
-                                                        layout="vertical"
-                                                        margin={{ top: 5, right: 35, left: 5, bottom: 5 }}
-                                                    >
-                                                        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
-                                                        <XAxis
-                                                            type="number"
-                                                            tick={{ fontSize: 10, fill: "#64748b" }}
-                                                            domain={[
-                                                                (dataMin: number) => Math.min(dataMin * 1.32, -0.05),
-                                                                (dataMax: number) => Math.max(dataMax * 1.32, 0.05)
-                                                            ]}
-                                                            tickFormatter={(val: number) => val.toFixed(2)}
-                                                        />
-                                                        <YAxis
-                                                            dataKey="caracteristica_traducida"
-                                                            type="category"
-                                                            width={145}
-                                                            tick={{ fontSize: 10, fill: "#334155", fontWeight: 500 }}
-                                                        />
+                                                {(() => {
+                                                    const shapData = result.analisis_explicable_xai.map(item => {
+                                                        const isEdad = item.caracteristica_traducida.toLowerCase().includes("edad");
+                                                        return {
+                                                            ...item,
+                                                            caracteristica_traducida: isEdad ? `Edad: ${formData.EDAD} años` : item.caracteristica_traducida
+                                                        };
+                                                    });
+                                                    const maxAbs = Math.max(...shapData.map(d => Math.abs(d.impacto_shap)), 0.05);
+                                                    const limit = Number((maxAbs * 1.35).toFixed(2));
 
-                                                        <Tooltip
-                                                            formatter={(value: any) => [Number(value).toFixed(4), "Valor SHAP (Log-Odds)"]}
-                                                            contentStyle={{ borderRadius: "10px", fontSize: "11px" }}
-                                                        />
-                                                        <ReferenceLine x={0} stroke="#64748b" />
-                                                        <Bar dataKey="impacto_shap" radius={[0, 4, 4, 0]} maxBarSize={18}>
-                                                            {result.analisis_explicable_xai.map((entry, index) => (
-                                                                <Cell
-                                                                    key={`cell-shap-${index}`}
-                                                                    fill={entry.impacto_shap > 0 ? "#ef4444" : "#10b981"}
+                                                    return (
+                                                        <ChartContainer height={208}>
+                                                            <BarChart
+                                                                data={shapData}
+                                                                layout="vertical"
+                                                                margin={{ top: 5, right: 36, left: 4, bottom: 5 }}
+                                                            >
+                                                                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+                                                                <XAxis
+                                                                    type="number"
+                                                                    domain={[-limit, limit]}
+                                                                    tickCount={5}
+                                                                    tickFormatter={(val: number) => val.toFixed(2)}
+                                                                    tick={{ fontSize: 10, fill: "#64748b" }}
                                                                 />
-                                                            ))}
-                                                            <LabelList
-                                                                dataKey="impacto_shap"
-                                                                position="right"
-                                                                formatter={(val: any) => Number(val).toFixed(2)}
-                                                                style={{ fontSize: "9.5px", fontWeight: 700, fill: "#334155" }}
-                                                            />
-                                                        </Bar>
-                                                    </BarChart>
-                                                </ResponsiveContainer>
+                                                                <YAxis
+                                                                    dataKey="caracteristica_traducida"
+                                                                    type="category"
+                                                                    width={145}
+                                                                    tick={{ fontSize: 10, fill: "#334155", fontWeight: 500 }}
+                                                                />
+                                                                <Tooltip
+                                                                    formatter={(value: any) => [Number(value).toFixed(4), "Valor SHAP (Log-Odds)"]}
+                                                                    contentStyle={{ borderRadius: "10px", fontSize: "11px" }}
+                                                                />
+                                                                <ReferenceLine x={0} stroke="#64748b" />
+                                                                <Bar dataKey="impacto_shap" radius={[0, 4, 4, 0]} maxBarSize={18}>
+                                                                    {shapData.map((entry, index) => (
+                                                                        <Cell
+                                                                            key={`cell-shap-${index}`}
+                                                                            fill={entry.impacto_shap > 0 ? "#ef4444" : "#10b981"}
+                                                                        />
+                                                                    ))}
+                                                                    <LabelList
+                                                                        dataKey="impacto_shap"
+                                                                        position="right"
+                                                                        formatter={(val: any) => Number(val).toFixed(2)}
+                                                                        style={{ fontSize: "9.5px", fontWeight: 700, fill: "#334155" }}
+                                                                    />
+                                                                </Bar>
+                                                            </BarChart>
+                                                        </ChartContainer>
+                                                    );
+                                                })()}
+
                                             </div>
                                         </div>
 
@@ -625,64 +661,65 @@ export default function Home() {
                                             </p>
 
                                             <div className="h-52">
-                                                <ResponsiveContainer width="100%" height="100%">
-                                                    <BarChart
-                                                        data={result.analisis_explicable_xai.map((shapItem, i) => {
-                                                            const limeMatch = result.analisis_lime?.[i];
-                                                            const val = getLimeValue(limeMatch);
-                                                            const isEdad = shapItem.caracteristica_traducida.toLowerCase().includes("edad");
+                                                {(() => {
+                                                    const limeData = result.analisis_explicable_xai.map((shapItem, i) => {
+                                                        const limeMatch = result.analisis_lime?.[i];
+                                                        const val = getLimeValue(limeMatch);
+                                                        const isEdad = shapItem.caracteristica_traducida.toLowerCase().includes("edad");
 
-                                                            return {
-                                                                label: isEdad ? `Edad: ${formData.EDAD} años` : shapItem.caracteristica_traducida,
-                                                                impacto_lime: val
-                                                            };
-                                                        })}
-                                                        layout="vertical"
-                                                        margin={{ top: 5, right: 42, left: 5, bottom: 5 }}
-                                                    >
-                                                        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
-                                                        <XAxis
-                                                            type="number"
-                                                            unit="%"
-                                                            tick={{ fontSize: 10, fill: "#64748b" }}
-                                                            domain={[
-                                                                (dataMin: number) => Math.min(dataMin * 1.32, -2),
-                                                                (dataMax: number) => Math.max(dataMax * 1.32, 2)
-                                                            ]}
-                                                            tickFormatter={(val: number) => val.toFixed(0)}
-                                                        />
-                                                        <YAxis
-                                                            dataKey="label"
-                                                            type="category"
-                                                            width={145}
-                                                            tick={{ fontSize: 10, fill: "#334155", fontWeight: 500 }}
-                                                        />
+                                                        return {
+                                                            label: isEdad ? `Edad: ${formData.EDAD} años` : shapItem.caracteristica_traducida,
+                                                            impacto_lime: val
+                                                        };
+                                                    });
+                                                    const maxAbs = Math.max(...limeData.map(d => Math.abs(d.impacto_lime)), 2);
+                                                    const limit = Math.ceil(maxAbs * 1.35);
 
-                                                        <Tooltip
-                                                            formatter={(value: any) => [`${Number(value).toFixed(2)}%`, "Impacto LIME"]}
-                                                            contentStyle={{ borderRadius: "10px", fontSize: "11px" }}
-                                                        />
-                                                        <ReferenceLine x={0} stroke="#64748b" />
-                                                        <Bar dataKey="impacto_lime" radius={[0, 4, 4, 0]} maxBarSize={18}>
-                                                            {result.analisis_explicable_xai.map((_, index) => {
-                                                                const limeMatch = result.analisis_lime?.[index];
-                                                                const val = getLimeValue(limeMatch);
-                                                                return (
-                                                                    <Cell
-                                                                        key={`cell-lime-${index}`}
-                                                                        fill={val > 0 ? "#ef4444" : "#10b981"}
+                                                    return (
+                                                        <ChartContainer height={208}>
+                                                            <BarChart
+                                                                data={limeData}
+                                                                layout="vertical"
+                                                                margin={{ top: 5, right: 40, left: 4, bottom: 5 }}
+                                                            >
+                                                                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+                                                                <XAxis
+                                                                    type="number"
+                                                                    unit="%"
+                                                                    domain={[-limit, limit]}
+                                                                    tickCount={5}
+                                                                    tickFormatter={(val: number) => val.toFixed(0)}
+                                                                    tick={{ fontSize: 10, fill: "#64748b" }}
+                                                                />
+                                                                <YAxis
+                                                                    dataKey="label"
+                                                                    type="category"
+                                                                    width={145}
+                                                                    tick={{ fontSize: 10, fill: "#334155", fontWeight: 500 }}
+                                                                />
+                                                                <Tooltip
+                                                                    formatter={(value: any) => [`${Number(value).toFixed(2)}%`, "Impacto LIME"]}
+                                                                    contentStyle={{ borderRadius: "10px", fontSize: "11px" }}
+                                                                />
+                                                                <ReferenceLine x={0} stroke="#64748b" />
+                                                                <Bar dataKey="impacto_lime" radius={[0, 4, 4, 0]} maxBarSize={18}>
+                                                                    {limeData.map((entry, index) => (
+                                                                        <Cell
+                                                                            key={`cell-lime-${index}`}
+                                                                            fill={entry.impacto_lime > 0 ? "#ef4444" : "#10b981"}
+                                                                        />
+                                                                    ))}
+                                                                    <LabelList
+                                                                        dataKey="impacto_lime"
+                                                                        position="right"
+                                                                        formatter={(val: any) => `${Number(val).toFixed(1)}%`}
+                                                                        style={{ fontSize: "9.5px", fontWeight: 700, fill: "#334155" }}
                                                                     />
-                                                                );
-                                                            })}
-                                                            <LabelList
-                                                                dataKey="impacto_lime"
-                                                                position="right"
-                                                                formatter={(val: any) => `${Number(val).toFixed(1)}%`}
-                                                                style={{ fontSize: "9.5px", fontWeight: 700, fill: "#334155" }}
-                                                            />
-                                                        </Bar>
-                                                    </BarChart>
-                                                </ResponsiveContainer>
+                                                                </Bar>
+                                                            </BarChart>
+                                                        </ChartContainer>
+                                                    );
+                                                })()}
                                             </div>
                                         </div>
                                     </div>
@@ -690,7 +727,7 @@ export default function Home() {
                                     {/* COLUMNA DERECHA (7 cols): NARRATIVA + RECOMENDACIONES + TABLA COMPARATIVA */}
                                     <div className="lg:col-span-7 space-y-4">
                                         {/* TARJETA 1: DIAGNÓSTICO E INTERPRETACIÓN CLÍNICA */}
-                                        <div className="bg-gradient-to-r from-[#eef3fc] to-[#f4f7fe] rounded-xl border border-blue-200/80 p-4">
+                                        <div className="bg-linear-to-r from-[#eef3fc] to-[#f4f7fe] rounded-xl border border-blue-200/80 p-4">
                                             <div className="flex items-center justify-between gap-2 mb-1.5">
                                                 <div className="flex items-center gap-2">
                                                     <span className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
@@ -710,7 +747,7 @@ export default function Home() {
                                         </div>
 
                                         {/* TARJETA 2: RECOMENDACIONES DE PRECISIÓN E INTERVENCIÓN */}
-                                        <div className="bg-gradient-to-r from-[#f3f0ff] to-[#f8f7ff] rounded-xl border border-violet-200/80 p-4">
+                                        <div className="bg-linear-to-r from-[#f3f0ff] to-[#f8f7ff] rounded-xl border border-violet-200/80 p-4">
                                             <div className="flex items-center gap-2 mb-3">
                                                 <span className="w-6 h-6 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center">
                                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -853,10 +890,14 @@ export default function Home() {
                 )}
 
                 {/* PIE DE PÁGINA */}
-                <footer className="border-t border-slate-200 pt-4 pb-2 flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <p className="text-xs text-slate-400">
-                        PAXAI · Simulador Predictivo & Auditoría XAI
-                    </p>
+                <footer className="border-t border-slate-200 pt-5 pb-2 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 bg-indigo-500 rounded-full" />
+                        <p className="text-xs font-semibold text-slate-500">
+                            PAXAI · Simulador Predictivo & Auditoría XAI
+                        </p>
+                    </div>
+
                     <p className="text-xs text-slate-400">
                         Proyecto Doctoral DCAT · Versión 1.0.0
                     </p>
@@ -866,4 +907,6 @@ export default function Home() {
         </main>
     );
 }
+
+
 
